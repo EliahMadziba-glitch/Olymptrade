@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#090d13" />
+  <meta name="description" content="Olymtrade Madz — a demo market dashboard and educational signal lab." />
+  <title>Olymtrade Madz — Signal Lab</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <a class="brand" href="#overview" aria-label="Olymtrade Madz home">
+        <span class="brand-mark"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 21.5 11.2 14l5.1 4.8L27.8 7"/><path d="M19.7 7h8.1v8.1"/></svg></span>
+        <span class="brand-name">olymtrade<span>madz</span></span>
+      </a>
+      <div class="workspace-label">WORKSPACE</div>
+      <nav class="side-nav" aria-label="Main navigation">
+        <a class="nav-link active" href="#overview"><span class="nav-icon">⌂</span> Overview</a>
+        <a class="nav-link" href="#signals"><span class="nav-icon">◉</span> Signal lab <span class="nav-new">LIVE</span></a>
+        <a class="nav-link" href="#watchlist"><span class="nav-icon">◷</span> Watchlist</a>
+        <a class="nav-link" href="#how-it-works"><span class="nav-icon">▤</span> How it works</a>
+      </nav>
+      <div class="sidebar-spacer"></div>
+      <div class="mode-card">
+        <div class="mode-card-icon"><span class="pulse-dot"></span></div>
+        <div><strong id="modeTitle">Practice mode</strong><small id="modeSubtitle">Simulated market feed</small></div>
+        <span class="mode-chevron">›</span>
+      </div>
+      <div class="profile">
+        <div class="avatar">M</div><div class="profile-copy"><strong>Madz</strong><small>Signal explorer</small></div><button class="more-button" aria-label="Profile options">···</button>
+      </div>
+    </aside>
+
+    <main class="main-content" id="overview">
+      <header class="topbar">
+        <button class="mobile-menu" id="menuToggle" aria-label="Toggle menu">☰</button>
+        <div class="breadcrumb">Workspace <span>/</span> <strong>Overview</strong></div>
+        <div class="topbar-right"><div class="feed-pill" id="feedPill"><span class="pulse-dot"></span><span id="feedPillLabel">DEMO FEED</span></div><button class="auth-button" id="authButton">Sign in to sync</button><div class="top-date" id="topDate">--</div><button class="icon-button" id="helpButton" aria-label="About this dashboard">?</button></div>
+      </header>
+
+      <div class="page-wrap">
+        <section class="welcome-row">
+          <div><div class="eyebrow">MONDAY, DECEMBER 11, 2026 <span class="eyebrow-line"></span> YOUR MARKET DESK</div><h1>See the setup.<br><span>Know the risk.</span></h1><p class="welcome-copy">A focused signal dashboard for exploring market movement.<br class="desktop-break"> Starts in demo mode; optional read-only live ticks are available from your server.</p></div>
+          <div class="welcome-actions"><button class="secondary-button" id="howButton"><span class="play-icon">▶</span> How signals work</button><a class="outline-button" href="#signals">Open signal lab <span>↗</span></a></div>
+        </section>
+
+        <section class="stat-grid" aria-label="Market summary">
+          <article class="stat-card"><div class="stat-top"><span>MARKET SENTIMENT</span><span class="stat-icon sentiment-icon">◉</span></div><div class="stat-value" id="sentimentValue">Balanced</div><div class="stat-foot"><span class="neutral-chip" id="sentimentChip">Waiting for setup</span><span class="stat-caption">across 6 tracked assets</span></div><div class="sentiment-meter"><i id="sentimentMeter"></i></div></article>
+          <article class="stat-card"><div class="stat-top"><span>SETUPS TODAY</span><span class="stat-icon">⌁</span></div><div class="stat-value"><span id="setupsToday">0</span><span class="stat-suffix"> / 12</span></div><div class="stat-foot"><span class="muted-caption">Signals generated in this session</span></div><div class="mini-bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></article>
+          <article class="stat-card"><div class="stat-top"><span>MODEL STATUS</span><span class="stat-icon model-icon">✳</span></div><div class="stat-value model-ready"><span class="tiny-live-dot"></span>Ready</div><div class="stat-foot"><span class="muted-caption">Trend + momentum check</span><span class="model-version">v1.4</span></div><div class="status-track"><span></span></div></article>
+        </section>
+
+        <section class="workspace-grid">
+          <article class="panel chart-panel" id="watchlist">
+            <div class="panel-heading chart-heading"><div><div class="section-kicker">MARKET OVERVIEW</div><h2>Price action</h2></div><button class="asset-picker" id="assetPicker" aria-label="Select instrument"><span class="asset-emblem" id="assetEmblem">€</span><span><strong id="assetName">EUR / USD</strong><small id="assetSubtitle">Euro / US Dollar</small></span><span class="picker-chevron">⌄</span></button></div>
+            <div class="chart-summary"><div class="current-price"><span id="currentPrice">1.08426</span><span class="price-change positive" id="priceChange">+0.18%</span></div><div class="chart-range"><button data-range="1m">1m</button><button class="selected" data-range="5m">5m</button><button data-range="15m">15m</button><button data-range="1h">1h</button><button data-range="4h">4h</button></div></div>
+            <div class="chart-wrap"><canvas id="priceChart" aria-label="Simulated price chart"></canvas><div class="chart-watermark"><span class="brand-mark small"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 21.5 11.2 14l5.1 4.8L27.8 7"/><path d="M19.7 7h8.1v8.1"/></svg></span> <span id="chartWatermarkLabel">DEMO DATA</span></div><div class="chart-tooltip" id="chartTooltip"></div></div>
+            <div class="chart-footer"><span><i class="legend-dot" id="legendDot"></i> <span id="chartSource">Demo price <span class="footer-separator">·</span> Updated just now</span></span><span id="chartDisclaimer">Indicative only</span></div>
+          </article>
+
+          <article class="panel signal-panel" id="signals">
+            <div class="panel-heading"><div><div class="section-kicker">INSTANT SIGNAL BOT</div><h2>Signal lab <span class="beta-tag">BETA</span></h2></div><button class="info-button" id="signalInfo" aria-label="Signal details">i</button></div>
+            <div class="signal-asset-row"><div class="asset-emblem large" id="signalEmblem">€</div><div class="signal-asset"><strong id="signalAssetName">EUR / USD</strong><small id="signalTimeframe">5 minute chart</small></div><div class="demo-label" id="assetFeedLabel"><span class="pulse-dot"></span><span>DEMO</span></div></div>
+            <div class="signal-result waiting" id="signalResult"><div class="result-icon" id="resultIcon">⌁</div><div class="result-copy"><div class="result-overline" id="resultOverline">READY WHEN YOU ARE</div><strong id="resultTitle">Waiting for a setup</strong><span id="resultDescription">Run an analysis to check demo price action.</span></div><span class="result-chevron">›</span></div>
+            <button class="generate-button" id="generateButton"><span class="sparkle">✳</span><span id="generateLabel">Generate instant signal</span><span class="button-arrow">↗</span></button>
+            <div class="signal-meta"><div><span class="meta-label">ALIGNMENT SCORE</span><strong id="signalStrength">—</strong></div><div><span class="meta-label">SUGGESTED WINDOW</span><strong id="signalWindow">—</strong></div><div><span class="meta-label">LAST CHECKED</span><strong id="lastChecked">Not yet</strong></div></div>
+            <div class="signal-disclaimer"><span>ⓘ</span><p>Heuristic only, not financial advice. The optional connection is read-only and never places orders. Verify prices on the platform.</p></div>
+          </article>
+        </section>
+
+        <section class="lower-grid">
+          <article class="panel watch-panel"><div class="panel-heading compact-heading"><div><div class="section-kicker">QUICK SCAN</div><h2>Watchlist</h2></div><button class="text-button" id="scanButton">Scan all <span>→</span></button></div><div class="watch-table"><div class="table-head"><span>INSTRUMENT</span><span>PRICE</span><span>CHANGE</span><span>BIAS</span><span aria-label="Watchlist">★</span></div><div id="watchRows"></div></div><div class="table-bottom"><span>6 instruments <span class="footer-separator">·</span> <span id="tableSource">Demo prices by default</span></span><span class="table-note">Tap an asset to analyze <b>↗</b></span></div></article>
+          <article class="panel learn-panel" id="how-it-works"><div class="section-kicker">A TRANSPARENT TOOL</div><h2>How the signal<br>check works</h2><p>We compare short-term momentum with the broader trend in available price history. When checks align, the lab shows a directional idea to explore; signals are not forecasts.</p><div class="check-list"><div><span class="check-number">01</span><span><strong>Trend context</strong><small>Short and long moving averages</small></span><span class="check-state">✓</span></div><div><span class="check-number">02</span><span><strong>Momentum check</strong><small>Recent candle direction + strength</small></span><span class="check-state">✓</span></div><div><span class="check-number">03</span><span><strong>Risk reminder</strong><small>Signals can be wrong. Always verify.</small></span><span class="check-state">✓</span></div></div><div class="learn-footer"><span class="learn-badge">DEMO MODE</span><span>Educational use only</span></div><div class="saved-history"><div class="history-heading"><span class="section-kicker">RECENT SIGNALS</span><span id="historySyncState">Sign in to sync</span></div><div id="historyRows" class="history-rows"><div class="history-empty">Sign in to sync signal history across sessions.</div></div></div></article>
+        </section>
+        <footer class="page-footer"><span>© 2026 Olymtrade Madz <span class="footer-separator">·</span> Built for learning</span><span><span class="footer-dot"></span> <span id="connectionFooter">Simulation running locally · No live feed configured</span></span></footer>
+      </div>
+    </main>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <div class="modal-backdrop" id="modalBackdrop" aria-hidden="true"><section class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><button class="modal-close" id="modalClose" aria-label="Close">×</button><div class="modal-icon">✳</div><div class="section-kicker">A QUICK NOTE</div><h2 id="modalTitle">Signals are a starting point.</h2><p>Olymtrade Madz starts in demo mode. If you configure the optional server-side bridge, it reads market ticks only. It does not access balances or place trades; the browser never receives the access token.</p><p>The bridge uses an unofficial, undocumented WebSocket protocol that may break or be restricted by platform terms. Keep credentials in a trusted server environment, never in browser code or chat.</p><div class="modal-callout"><strong>Use this lab to learn, not to trade.</strong><span>Tick data and heuristic signals can be delayed or inaccurate.</span></div><button class="generate-button modal-done" id="modalDone">Got it <span class="button-arrow">→</span></button></section></div>
+  <div class="modal-backdrop" id="authBackdrop" aria-hidden="true"><section class="modal auth-modal" role="dialog" aria-modal="true" aria-labelledby="authTitle"><button class="modal-close" id="authClose" aria-label="Close">×</button><div class="modal-icon">↗</div><div class="section-kicker">PRIVATE SYNC</div><h2 id="authTitle">Sign in to save your desk</h2><p>Watchlist and signal history are stored under your Supabase account. This does not connect or trade your Olymptrade account.</p><form id="authForm" class="auth-form"><label>Email address<input id="authEmail" type="email" autocomplete="email" required placeholder="you@example.com"></label><label>Password<input id="authPassword" type="password" autocomplete="current-password" minlength="6" required placeholder="At least 6 characters"></label><div class="auth-actions"><button class="generate-button" type="submit" id="authSubmit">Sign in</button><button class="secondary-button" type="button" id="signupButton">Create account</button></div></form><div class="auth-status" id="authStatus" role="status" aria-live="polite">Email sign-up may require confirmation.</div></section></div>
+  <script src="/app.js" defer></script>
+</body>
+</html>

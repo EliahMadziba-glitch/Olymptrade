@@ -1,1 +1,24 @@
-# Olymptrade
+# Olymtrade Madz — Signal Lab
+
+Responsive educational dashboard with Supabase-backed accounts, watchlists, and signal history. The UI starts in simulated demo mode; this app never places Olymptrade orders.
+
+## Run locally
+
+```sh
+python3 -m pip install -r requirements.txt
+SUPABASE_URL=https://<project-ref>.supabase.co SUPABASE_PUBLISHABLE_KEY=<publishable-key> python3 server.py
+```
+
+The Supabase publishable key is designed for browser-facing use; row-level security protects user data. Never put a Supabase secret/service-role key or an Olymptrade access token in browser code, a committed env file, or chat.
+
+## Supabase
+
+The migration in `supabase/migrations/` creates `user_watchlist` and `signal_history` with row-level security scoped to the authenticated Supabase user. The site supports email/password sign-in and signup, stores only the user's watchlist and signal metadata, and does not store account/trade credentials or raw prices.
+
+Runtime config is served by `/api/config` from `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY`. The Vercel function in `api/config.js` reads those project environment variables; the Python server has the equivalent local route.
+
+## Vercel and live ticks
+
+The static website and Supabase integration can run on Vercel continuously. The unofficial Olymptrade WebSocket feed is a separate, long-running read-only Python worker (`server.py`); Vercel serverless functions do not keep that socket alive. Without a persistent worker host and a privately configured `OLYMPTRADE_ACCESS_TOKEN`, the site stays clearly labeled as demo data. The protocol is reverse-engineered and may break or be restricted by platform terms.
+
+Signals are basic heuristics, not forecasts or financial advice. Verify prices and decisions independently.
