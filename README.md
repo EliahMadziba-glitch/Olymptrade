@@ -19,8 +19,10 @@ Runtime config is served by `/api/config` from `SUPABASE_URL` and `SUPABASE_PUBL
 
 ## Vercel and live ticks
 
-The Vercel build uses Vite to publish the static dashboard from `.deploy`; `/api/config` serves the public Supabase URL and publishable key from server environment variables. Run `npm install && npm run build` to produce the static bundle. The `/api/live` endpoint explicitly reports `not_configured` so the interface stays in demo mode until a persistent read-only feed worker is connected.
+The Vercel build uses Vite to publish the static dashboard from `.deploy`; `/api/config` serves the public Supabase URL and publishable key from server environment variables. Run `npm install && npm run build` to produce the static bundle. Vercel's `/api/live` route proxies read-only snapshots from `LIVE_FEED_URL` when configured; otherwise the interface stays in demo mode.
 
-The unofficial Olymptrade WebSocket feed is a separate, long-running read-only Python worker (`server.py`); Vercel serverless functions do not keep that socket alive. Without a persistent worker host and a privately configured `OLYMPTRADE_ACCESS_TOKEN`, the site stays clearly labeled as demo data. The protocol is reverse-engineered and may break or be restricted by platform terms.
+The unofficial Olymptrade WebSocket feed is a separate, long-running read-only Python service (`server.py`). Deploy it as a persistent Docker web service using the included `Dockerfile` (not as a Vercel serverless function). Set `OLYMPTRADE_ACCESS_TOKEN` only in that worker host's private environment, then set Vercel's `LIVE_FEED_URL` to the worker's HTTPS origin. The worker exposes only `/api/live` quote snapshots; it does not send account, balance, or order requests. Do not put the broker token in Vercel's frontend config, browser code, or chat. Hosts that sleep or stop containers cannot provide uninterrupted ticks.
+
+The protocol is reverse-engineered and may break or be restricted by platform terms. Without a live token and an always-on worker host, the site remains clearly labeled as demo data.
 
 Signals are basic heuristics, not forecasts or financial advice. Verify prices and decisions independently.
