@@ -47,6 +47,19 @@ price sampler ──▶ candles ──▶ strategy (RSI / EMA / trend) ──▶
 
 > **New to Telegram bots?** Follow [`TELEGRAM_SETUP.md`](TELEGRAM_SETUP.md) — it walks through every tap.
 
+## Zero-to-running: one command
+
+```bash
+bash <(curl -fsSL https://raw.githubusercontent.com/EliahMadziba-glitch/Olymptrade/arena/9ef63907-olymptrade/bootstrap.sh) YOUR_TOKEN
+```
+
+Clones the repo, installs everything, saves the token, captures your Telegram ID
+(send `/start` when it asks) and launches the bot. Or, if you already cloned:
+
+```bash
+bash bootstrap.sh YOUR_TOKEN
+```
+
 ## 1. Create your Telegram bot (2 minutes)
 
 1. Open Telegram, search for **@BotFather**, start a chat.
