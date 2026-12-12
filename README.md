@@ -39,6 +39,7 @@ price sampler ──▶ candles ──▶ strategy (RSI / EMA / trend) ──▶
 | `strategy.py` | RSI, EMA-cross and trend strategies |
 | `connectors.py` | `DemoConnector` (fake money) and `PocketOptionsConnector` (Playwright) |
 | `config.py` | Settings loaded from `.env`, changeable live from Telegram |
+| `setup_bot.py` | One-command config: verifies token, writes `.env`, finds your Telegram ID |
 | `selftest.py` | Offline test — verifies everything without Telegram or money |
 
 ---
@@ -62,6 +63,22 @@ playwright install chromium        # only needed for LIVE mode
 
 ## 3. Configure
 
+### Fastest way — one command
+
+```bash
+python setup_bot.py --token 8123456789:AAH...
+```
+
+It verifies the token with Telegram, writes `.env`, then asks you to send
+`/start` to your bot and automatically locks the bot to your Telegram ID.
+You can also pass it directly:
+
+```bash
+python setup_bot.py --token 8123456789:AAH... --user-id 123456789
+```
+
+### Manual way
+
 ```bash
 cp .env.example .env
 ```
@@ -73,8 +90,9 @@ TELEGRAM_BOT_TOKEN=8123456789:AAH...      # from BotFather
 ALLOWED_USER_ID=123456789                 # your ID from @userinfobot
 ```
 
-That is all that is needed for **demo mode**. Pocket Options credentials are
-only used in live mode (see step 6).
+Either way, that is all that is needed for **demo mode**. Pocket Options
+credentials are only used in live mode (see step 6). `.env` is git-ignored and
+created with owner-only permissions — never commit or share it.
 
 ## 4. Test without risking anything
 
@@ -156,6 +174,11 @@ The `/run` message tells you the warm-up count for the chosen strategy.
 
 ## Running 24/7 on a VPS
 
+The bot needs a **long-running process with a real browser**, so use a small
+VPS, Railway/Fly.io, a Raspberry Pi, or your own PC. Serverless hosts such as
+**Vercel cannot run this** — functions time out after seconds and can't keep a
+Chromium session or an open trade loop alive.
+
 ```bash
 # Docker (headless browser included)
 docker build -t olymptrade .
@@ -186,7 +209,8 @@ For live mode on a server keep `HEADLESS=true` (or run under `xvfb-run`).
 
 | Problem | Fix |
 |---|---|
-| `TELEGRAM_BOT_TOKEN is not set` | Fill it in `.env` (file must be in the project root) |
+| `TELEGRAM_BOT_TOKEN is not set` | Run `python setup_bot.py --token <token>` |
+| `Cannot reach Telegram` | No internet, firewall, or a blocked network — try another connection |
 | Bot ignores you | Add your ID to `ALLOWED_USER_ID`, restart |
 | `Playwright is not installed` | `pip install playwright && playwright install chromium` |
 | Live connect hangs / no Up-Down buttons | Selectors changed — edit them in `connectors.py`; try `HEADLESS=false` to watch |
