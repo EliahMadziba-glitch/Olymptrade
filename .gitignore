@@ -1,0 +1,15 @@
+# secrets
+.env
+
+# python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+
+# bot output
+logs/
+*.log
+playwright-report/
+screenshots/
