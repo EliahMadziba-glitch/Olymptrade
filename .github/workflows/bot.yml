@@ -1,0 +1,75 @@
+name: Telegram bot
+
+# Runs the Pocket Options Telegram bot on GitHub's servers (demo mode by
+# default). GitHub Actions jobs are capped at 6 hours, so the bot restarts on
+# a schedule. Requires repository secrets:
+#   TELEGRAM_BOT_TOKEN  (required)
+#   ALLOWED_USER_ID     (recommended - your numeric Telegram ID)
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 */6 * * *"
+
+# Never let two copies poll Telegram at once (Telegram returns 409 Conflicts).
+concurrency:
+  group: telegram-bot
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  bot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Check configuration
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          ALLOWED_USER_ID: ${{ secrets.ALLOWED_USER_ID }}
+        run: |
+          if [ -z "$TELEGRAM_BOT_TOKEN" ]; then
+            echo "::error::TELEGRAM_BOT_TOKEN secret is missing."
+            echo "Settings -> Secrets and variables -> Actions -> New repository secret"
+            exit 1
+          fi
+          if [ -z "$ALLOWED_USER_ID" ]; then
+            echo "::warning::ALLOWED_USER_ID is not set - anyone who finds the bot can control it."
+          fi
+          echo "Configuration OK (token length: ${#TELEGRAM_BOT_TOKEN})."
+
+      - name: Run bot
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          ALLOWED_USER_ID: ${{ secrets.ALLOWED_USER_ID }}
+          POCKET_EMAIL: ${{ secrets.POCKET_EMAIL }}
+          POCKET_PASSWORD: ${{ secrets.POCKET_PASSWORD }}
+          POCKET_USE_DEMO_ACCOUNT: "true"
+          HEADLESS: "true"
+          TRADE_AMOUNT: "1.0"
+          ASSET: "EUR/USD"
+          STRATEGY: "ema"
+          EXPIRY_SECONDS: "60"
+          CANDLE_SECONDS: "30"
+          STOP_LOSS: "10"
+          TAKE_PROFIT: "20"
+          MAX_TRADES: "10"
+        run: |
+          # Restart the bot if it ever exits, for the life of the job.
+          for attempt in $(seq 1 30); do
+            echo "Starting bot (attempt $attempt) at $(date -u +%H:%M:%SZ)"
+            python bot.py && break
+            echo "Bot exited; restarting in 10s..."
+            sleep 10
+          done

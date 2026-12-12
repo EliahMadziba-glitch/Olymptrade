@@ -244,3 +244,20 @@ carries a high risk of losing all your capital. The author is not a financial
 advisor and accepts no liability for any losses. Check the legality of binary
 options and automated trading in your jurisdiction, and the broker's terms,
 before using this.
+
+## Option: run it on GitHub Actions (no server needed)
+
+The repo includes `.github/workflows/bot.yml`, which runs the bot on GitHub's
+servers in 6-hour blocks and restarts it on a schedule. Job logs are visible to
+anyone with the link, so only the token stays private — never commit or echo it.
+
+1. **Settings → Secrets and variables → Actions → New repository secret**
+   * `TELEGRAM_BOT_TOKEN` — your token from BotFather
+   * `ALLOWED_USER_ID` — your numeric ID (send `/id` to the bot to learn it)
+2. **Actions → Telegram bot → Run workflow.**
+3. Message your bot in Telegram: `/connect` → `/run`.
+
+Limits to know: each run lasts at most ~5h50m, restarts are scheduled every 6h
+(GitHub can delay them a few minutes), and trading state (open trade, stats) is
+lost between runs. For true 24/7, use a VPS or your own machine. Live mode needs
+`playwright install chromium` added to the workflow, so demo mode is best here.
