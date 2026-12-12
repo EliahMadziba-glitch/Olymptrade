@@ -19,6 +19,8 @@ Runtime config is served by `/api/config` from `SUPABASE_URL` and `SUPABASE_PUBL
 
 ## Vercel and live ticks
 
-The static website and Supabase integration can run on Vercel continuously. The unofficial Olymptrade WebSocket feed is a separate, long-running read-only Python worker (`server.py`); Vercel serverless functions do not keep that socket alive. Without a persistent worker host and a privately configured `OLYMPTRADE_ACCESS_TOKEN`, the site stays clearly labeled as demo data. The protocol is reverse-engineered and may break or be restricted by platform terms.
+The Vercel build uses Vite to publish the static dashboard from `.deploy`; `/api/config` serves the public Supabase URL and publishable key from server environment variables. Run `npm install && npm run build` to produce the static bundle. The `/api/live` endpoint explicitly reports `not_configured` so the interface stays in demo mode until a persistent read-only feed worker is connected.
+
+The unofficial Olymptrade WebSocket feed is a separate, long-running read-only Python worker (`server.py`); Vercel serverless functions do not keep that socket alive. Without a persistent worker host and a privately configured `OLYMPTRADE_ACCESS_TOKEN`, the site stays clearly labeled as demo data. The protocol is reverse-engineered and may break or be restricted by platform terms.
 
 Signals are basic heuristics, not forecasts or financial advice. Verify prices and decisions independently.

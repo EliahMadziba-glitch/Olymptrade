@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/styles.css" />
+  <link rel="stylesheet" href="./styles.css" />
 </head>
 <body>
   <div class="app-shell">
@@ -84,6 +84,6 @@
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <div class="modal-backdrop" id="modalBackdrop" aria-hidden="true"><section class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><button class="modal-close" id="modalClose" aria-label="Close">×</button><div class="modal-icon">✳</div><div class="section-kicker">A QUICK NOTE</div><h2 id="modalTitle">Signals are a starting point.</h2><p>Olymtrade Madz starts in demo mode. If you configure the optional server-side bridge, it reads market ticks only. It does not access balances or place trades; the browser never receives the access token.</p><p>The bridge uses an unofficial, undocumented WebSocket protocol that may break or be restricted by platform terms. Keep credentials in a trusted server environment, never in browser code or chat.</p><div class="modal-callout"><strong>Use this lab to learn, not to trade.</strong><span>Tick data and heuristic signals can be delayed or inaccurate.</span></div><button class="generate-button modal-done" id="modalDone">Got it <span class="button-arrow">→</span></button></section></div>
   <div class="modal-backdrop" id="authBackdrop" aria-hidden="true"><section class="modal auth-modal" role="dialog" aria-modal="true" aria-labelledby="authTitle"><button class="modal-close" id="authClose" aria-label="Close">×</button><div class="modal-icon">↗</div><div class="section-kicker">PRIVATE SYNC</div><h2 id="authTitle">Sign in to save your desk</h2><p>Watchlist and signal history are stored under your Supabase account. This does not connect or trade your Olymptrade account.</p><form id="authForm" class="auth-form"><label>Email address<input id="authEmail" type="email" autocomplete="email" required placeholder="you@example.com"></label><label>Password<input id="authPassword" type="password" autocomplete="current-password" minlength="6" required placeholder="At least 6 characters"></label><div class="auth-actions"><button class="generate-button" type="submit" id="authSubmit">Sign in</button><button class="secondary-button" type="button" id="signupButton">Create account</button></div></form><div class="auth-status" id="authStatus" role="status" aria-live="polite">Email sign-up may require confirmation.</div></section></div>
-  <script src="/app.js" defer></script>
+  <script type="module" src="./app.js"></script>
 </body>
 </html>
