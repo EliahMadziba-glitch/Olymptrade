@@ -19,7 +19,7 @@ import logging
 import os
 from logging.handlers import RotatingFileHandler
 
-from telegram import Update, InlineKeyboardButton, InlineKeyboardMarkup
+from telegram import BotCommand, Update, InlineKeyboardButton, InlineKeyboardMarkup
 from telegram.constants import ParseMode
 from telegram.ext import (
     Application,
@@ -55,7 +55,9 @@ HELP = (
     "         stoploss, takeprofit, maxtrades, martingale (on/off)\n"
     "/demo – paper-trade mode (no money)\n"
     "/live – switch to LIVE money\n"
-    "/logs – recent log lines\n\n"
+    "/logs – recent log lines\n"
+    "/id – show your Telegram ID\n\n"
+    "*Quick start:* /connect → /run → /status\n\n"
     "⚠️ *Risk warning:* binary options are very high risk. Most traders lose "
     "money. Start in DEMO mode. Never trade money you cannot afford to lose."
 )
@@ -73,10 +75,21 @@ def _authorized(update: Update) -> bool:
     return bool(user and user.id in config.ALLOWED_USER_IDS)
 
 
-def _deny(update: Update) -> bool:
+async def _deny(update: Update) -> bool:
+    """True if this user may NOT use the bot; tells them their own ID if so."""
     if _authorized(update):
         return False
-    log.warning("Unauthorized access from %s", update.effective_user)
+    user = update.effective_user
+    log.warning("Unauthorized access from %s", user)
+    try:
+        await update.effective_message.reply_text(
+            f"⛔ This bot is locked to its owner.\n\n"
+            f"Your Telegram ID is {user.id} — if you own this bot, run:\n"
+            f"python setup_bot.py --user-id {user.id}\n"
+            f"(or add ALLOWED_USER_ID={user.id} to .env) and restart the bot."
+        )
+    except Exception:
+        pass
     return True
 
 
@@ -94,14 +107,23 @@ async def notify(text: str):
 
 # --- Handlers ---------------------------------------------------------------
 async def cmd_start(update: Update, ctx: ContextTypes.DEFAULT_TYPE):
-    if _deny(update):
+    if await _deny(update):
         return
     _state["chat_id"] = update.effective_chat.id
     await update.message.reply_text(HELP, parse_mode=ParseMode.MARKDOWN)
 
 
+async def cmd_id(update: Update, ctx: ContextTypes.DEFAULT_TYPE):
+    u = update.effective_user
+    await update.message.reply_text(
+        f"Your Telegram ID: `{u.id}`\n"
+        f"Username: @{u.username or 'none'}",
+        parse_mode=ParseMode.MARKDOWN,
+    )
+
+
 async def cmd_connect(update: Update, ctx: ContextTypes.DEFAULT_TYPE):
-    if _deny(update):
+    if await _deny(update):
         return
     _state["chat_id"] = update.effective_chat.id
     if _state["connector"]:
@@ -144,7 +166,7 @@ async def cmd_connect(update: Update, ctx: ContextTypes.DEFAULT_TYPE):
 
 
 async def cmd_run(update: Update, ctx: ContextTypes.DEFAULT_TYPE):
-    if _deny(update):
+    if await _deny(update):
         return
     _state["chat_id"] = update.effective_chat.id
     if not _state["trader"]:
@@ -158,7 +180,7 @@ async def cmd_run(update: Update, ctx: ContextTypes.DEFAULT_TYPE):
 
 
 async def cmd_stop(update: Update, ctx: ContextTypes.DEFAULT_TYPE):
-    if _deny(update):
+    if await _deny(update):
         return
     if not _state["trader"] or not _state["trader"].running:
         await update.message.reply_text("Not running.")
@@ -168,7 +190,7 @@ async def cmd_stop(update: Update, ctx: ContextTypes.DEFAULT_TYPE):
 
 
 async def cmd_status(update: Update, ctx: ContextTypes.DEFAULT_TYPE):
-    if _deny(update):
+    if await _deny(update):
         return
     if not _state["connector"]:
         await update.message.reply_text("Not connected. Use /connect first.")
@@ -195,14 +217,14 @@ async def cmd_status(update: Update, ctx: ContextTypes.DEFAULT_TYPE):
 
 
 async def cmd_settings(update: Update, ctx: ContextTypes.DEFAULT_TYPE):
-    if _deny(update):
+    if await _deny(update):
         return
     await update.message.reply_text(f"*Settings*\n{settings.summary()}",
                                     parse_mode=ParseMode.MARKDOWN)
 
 
 async def cmd_set(update: Update, ctx: ContextTypes.DEFAULT_TYPE):
-    if _deny(update):
+    if await _deny(update):
         return
     if len(ctx.args) < 2:
         await update.message.reply_text(
@@ -257,7 +279,7 @@ async def cmd_set(update: Update, ctx: ContextTypes.DEFAULT_TYPE):
 
 
 async def cmd_demo(update: Update, ctx: ContextTypes.DEFAULT_TYPE):
-    if _deny(update):
+    if await _deny(update):
         return
     if _state["trader"] and _state["trader"].running:
         await update.message.reply_text("Stop trading first with /stop.")
@@ -268,7 +290,7 @@ async def cmd_demo(update: Update, ctx: ContextTypes.DEFAULT_TYPE):
 
 
 async def cmd_live(update: Update, ctx: ContextTypes.DEFAULT_TYPE):
-    if _deny(update):
+    if await _deny(update):
         return
     if _state["trader"] and _state["trader"].running:
         await update.message.reply_text("Stop trading first with /stop.")
@@ -308,7 +330,7 @@ async def _reset_connector():
 
 
 async def cmd_logs(update: Update, ctx: ContextTypes.DEFAULT_TYPE):
-    if _deny(update):
+    if await _deny(update):
         return
     try:
         with open("logs/bot.log", "r", encoding="utf-8", errors="replace") as f:
@@ -328,6 +350,27 @@ async def on_error(update: object, ctx: ContextTypes.DEFAULT_TYPE):
             pass
 
 
+async def _register_commands(app):
+    """Show a command menu in Telegram's UI (the ☰ button)."""
+    try:
+        await app.bot.set_my_commands([
+            BotCommand("start", "Help & risk warning"),
+            BotCommand("connect", "Connect the broker (demo by default)"),
+            BotCommand("run", "Start trading"),
+            BotCommand("stop", "Stop trading"),
+            BotCommand("status", "Balance, price & stats"),
+            BotCommand("settings", "Show current settings"),
+            BotCommand("set", "Change a setting, e.g. /set amount 0.5"),
+            BotCommand("demo", "Paper-trading mode"),
+            BotCommand("live", "Switch to live money"),
+            BotCommand("id", "Show your Telegram ID"),
+            BotCommand("logs", "Recent log lines"),
+        ])
+        log.info("Command menu registered")
+    except Exception as exc:
+        log.warning("Could not set command menu: %s", exc)
+
+
 def main():
     if not config.TELEGRAM_BOT_TOKEN:
         raise SystemExit(
@@ -335,11 +378,15 @@ def main():
             "1) Talk to @BotFather, send /newbot, copy the token.\n"
             "2) Put it in .env as TELEGRAM_BOT_TOKEN=123:abc\n"
         )
-    app = Application.builder().token(config.TELEGRAM_BOT_TOKEN).build()
+    app = (Application.builder()
+           .token(config.TELEGRAM_BOT_TOKEN)
+           .post_init(_register_commands)
+           .build())
     _state["app"] = app
 
     handlers = [
-        ("start", cmd_start), ("connect", cmd_connect), ("run", cmd_run),
+        ("start", cmd_start), ("help", cmd_start), ("id", cmd_id),
+        ("connect", cmd_connect), ("run", cmd_run),
         ("stop", cmd_stop), ("status", cmd_status), ("settings", cmd_settings),
         ("set", cmd_set), ("demo", cmd_demo), ("live", cmd_live), ("logs", cmd_logs),
     ]

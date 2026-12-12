@@ -41,8 +41,11 @@ price sampler ──▶ candles ──▶ strategy (RSI / EMA / trend) ──▶
 | `config.py` | Settings loaded from `.env`, changeable live from Telegram |
 | `setup_bot.py` | One-command config: verifies token, writes `.env`, finds your Telegram ID |
 | `selftest.py` | Offline test — verifies everything without Telegram or money |
+| `TELEGRAM_SETUP.md` | Step-by-step Telegram walkthrough (start here) |
 
 ---
+
+> **New to Telegram bots?** Follow [`TELEGRAM_SETUP.md`](TELEGRAM_SETUP.md) — it walks through every tap.
 
 ## 1. Create your Telegram bot (2 minutes)
 
@@ -130,6 +133,7 @@ In Telegram, message your bot:
 | `/set martingale on` | Double stake after a loss ⚠️ |
 | `/demo` / `/live` | Switch mode (`/live` asks for confirmation) |
 | `/logs` | Last 30 log lines |
+| `/id` | Show your Telegram ID |
 
 Typical first session: `/connect` → `/set candle 30` → `/run`, watch the
 signals in demo, then `/stop`.
